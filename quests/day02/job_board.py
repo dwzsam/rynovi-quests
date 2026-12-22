@@ -9,23 +9,32 @@ from pydantic import BaseModel, HttpUrl, Field, ValidationError, field_validator
 
 
 class JobPosting(BaseModel):
-    # TODO 2.1 · Add these fields:
-    #   title: str
-    #   company: str
-    #   url: HttpUrl
-    #   salary_lpa: a float or None, default None, and it can't be negative (hint: Field(default=None, ge=0))
-    #   remote: bool, default False
-    #   location: str or None, default None
-    pass
-
+    # TODO 2.1 · fields:
+    title : str
+    company : str
+    url : HttpUrl
+    salary_lpa : float | None = Field(default=None, ge=0)
+    remote : bool = False
+    location : str | None = None
+    
     # TODO 2.2 · Clean up the title with a @field_validator("title"):
-    #   strip spaces at both ends and squash repeated spaces inside ("  ML   Engineer " -> "ML Engineer").
-    #   If nothing is left, raise ValueError("title can't be empty").
+    @field_validator("title")
+    @classmethod
+    def clean_title(cls, value):
+        value = " ".join(value.split())
 
+        if not value:
+            raise ValueError("title can't be empty")
+
+        return value
+    
     # TODO 2.3 · Add a @model_validator(mode="after"):
-    #   an on-site job (remote is False) must have a location.
-    #   If it's missing, raise ValueError("location is required for on-site jobs"). Return self otherwise.
+    @model_validator(mode="after")
+    def check_location(self):
+        if not self.remote and not self.location:
+            raise ValueError("location is required for on-site jobs")
 
+        return self
 
 def parse_postings(raw: list[dict]) -> tuple[list[JobPosting], list[str]]:
     """TODO 2.4 · Validate every record.
@@ -35,4 +44,19 @@ def parse_postings(raw: list[dict]) -> tuple[list[JobPosting], list[str]]:
     e.g. "record 3: url: Input should be a valid URL, relative URL without a base"
     (index starts at 0; field is the first item of the error's "loc", or "posting" if loc is empty)
     """
-    raise NotImplementedError
+    valid_postings = []
+    errors = []
+
+    for index, posting_data in enumerate(raw):
+        try:
+            posting = JobPosting(**posting_data)
+            valid_postings.append(posting)
+
+        except ValidationError as error:
+            error_details = error.errors()[0]
+            field = error_details["loc"][0] if error_details["loc"] else "posting"
+            message = error_details["msg"]
+
+            errors.append(f"record {index}: {field}: {message}")
+
+    return valid_postings, errors
