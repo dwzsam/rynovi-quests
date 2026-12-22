@@ -36,7 +36,7 @@ Each one starts with a brief from a (made-up) team that needs something built, a
 - **Day 9 · Jobs API for a hiring board**: FastAPI service with validation and proper status codes. [code](quests/day09)
 -->
 
-_Nothing here yet. Your first one is on day 2._
+- **Day 2 · Validator for scraped job postings**: Pydantic models, field and model validators, and error handling for invalid job records. [code](quests/day02)
 
 ## All 45, by stage
 
