@@ -37,6 +37,8 @@ Each one starts with a brief from a (made-up) team that needs something built, a
 -->
 
 - **Day 2 · Validator for scraped job postings**: Pydantic models, field and model validators, and error handling for invalid job records. [code](quests/day02)
+- **Day 3 – Concurrent Page Fetcher:** Built an asynchronous page fetcher using asyncio.gather, Semaphore, and timeout handling.
+
 
 ## All 45, by stage
 
